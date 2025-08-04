@@ -87,6 +87,10 @@ class OsmoticPressureCalculator:
             raise TypeError(
                 "microgel_suspension must be an instance of VolumeMicrogel or SurfaceMicrogel"
             )
+        if not isinstance(self.network, PolymerNetwork):
+            raise TypeError(
+                "network must be an instance of PolymerNetwork or its subclasses"
+            )
 
     def calculate_polymer_contribution(self):
         """ """
