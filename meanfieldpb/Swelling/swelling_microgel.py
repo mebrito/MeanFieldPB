@@ -19,9 +19,7 @@
 from dataclasses import dataclass
 from abc import ABC, abstractmethod
 
-from meanfieldpb.surface_microgel import SurfaceMicrogel
 from meanfieldpb.suspension import Suspension
-from meanfieldpb.volume_microgel import VolumeMicrogel
 from meanfieldpb.Swelling.osmotic_pressure import OsmoticPressureCalculator
 from meanfieldpb.Swelling.polymer_network import PolymerNetwork
 
@@ -40,8 +38,8 @@ class SuspensionFactory(ABC):
 class VolumeMicrogelFactory(SuspensionFactory):
     """ """
 
-    def get_microgel_suspension(self, **kwargs) -> VolumeMicrogel:
-        from src.volume_microgel import VolumeMicrogel
+    def get_microgel_suspension(self, **kwargs) -> Suspension:
+        from meanfieldpb.volume_microgel import VolumeMicrogel
 
         return VolumeMicrogel(**kwargs)
 
@@ -49,8 +47,8 @@ class VolumeMicrogelFactory(SuspensionFactory):
 class SurfaceMicrogelFactory(SuspensionFactory):
     """ """
 
-    def get_microgel_suspension(self, **kwargs) -> SurfaceMicrogel:
-        from src.surface_microgel import SurfaceMicrogel
+    def get_microgel_suspension(self, **kwargs) -> Suspension:
+        from meanfieldpb.surface_microgel import SurfaceMicrogel
 
         return SurfaceMicrogel(**kwargs)
 
@@ -109,10 +107,10 @@ class SwellingMicrogelSuspension:
     pK_a: float
     pK_b: float
     pH_res: float
-    N_monomers: int
-    N_crosslinks: int
-    N_chains: int
-    chi_parameter: float
+    N_mpc: int # Number of monomeric units per chain
+    N_chains: int # Number of chains in the polymer network
+    N_crosslinks: int # Number of crosslinks in the polymer network
+    chi_parameter: float # Flory interaction parameter
 
     def read_suspension(self) -> SuspensionFactory:
         """ """
@@ -169,9 +167,9 @@ class SwellingMicrogelSuspension:
                 pH_res=self.pH_res,
             )
             polymer_network = net.get_polymer_network(
-                N_monomers=self.N_monomers,
-                N_crosslinks=self.N_crosslinks,
+                N_mpc=self.N_mpc,
                 N_chains=self.N_chains,
+                N_crosslinks=self.N_crosslinks,
                 chi_parameter=self.chi_parameter,
             )
 

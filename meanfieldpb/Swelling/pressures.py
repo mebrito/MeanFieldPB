@@ -46,7 +46,7 @@ def AA(Nmonch, Nch, a0):
     return a0 * (math.pi / Nch) ** (1 / 3) * 3 ** (1 / 6) / Rmax
 
 
-def elastic(a, a0, Nch, Nmonch):
+def elastic(a, a0, N_m, Nch, Nmonch):
     """
     gel elastic pressure contribution for gaussian-chain spherical
     network of
@@ -57,10 +57,10 @@ def elastic(a, a0, Nch, Nmonch):
     Units: a and a0 in units of sigma
     """
     A = AA(Nmonch, Nch, a0)
-    return (3 / (4 * math.pi * a**3)) * (-Nch * (a / a0) ** 2 * Nmonch * A**2)
+    return (3 / (4 * math.pi * a**3)) * (-N_m * (a / a0) ** 2 * A**2)
 
 
-def elastic_crosslinked(a, a0, Nch, Nmonch):
+def elastic_crosslinked(a, a0, Nch):
     """
     gel elastic pressure contribution for crosslinked gaussian
     spherical network of
@@ -99,7 +99,7 @@ def mixing_interaction_contrib(a, a0, N_m, chi):
     in a solvent such that
     a: radius,
     a0: dry radius,
-    N_m: total number of monomers in the netwrok,
+    N_m: total number of monomers in the netwokk,
     chi: Flory chi interaction parameter.
 
     Units: a and a0 in units of sigma
@@ -116,19 +116,19 @@ def pi_g(a, a0, N_m, Nch, Nmonch, chi):
     """
     gel intrinsic osmotic pressure for gaussian-chain network. Units: a and a0 in units of sigma
     """
-    return mixing_interaction_contrib(a, a0, N_m, chi) + elastic(a, a0, Nch, Nmonch)
+    return mixing_interaction_contrib(a, a0, N_m, chi) + elastic(a, a0, N_m, Nch, Nmonch)
 
 
-def pi_g_crosslinked(a, a0, N_m, Nch, Nmonch, chi):
+def pi_g_crosslinked(a, a0, N_m, Nch, chi):
     """
     gel intrinsic osmotic pressure for crosslinked gaussian-chain network. Units: a and a0 in units of sigma
     """
     return mixing_interaction_contrib(a, a0, N_m, chi) + elastic_crosslinked(
-        a, a0, Nch, Nmonch
+        a, a0, Nch
     )
 
 
-def pi_g_Langevin(a, Nmonch, Nch, a0, N_m, chi):
+def pi_g_Langevin(a, a0, N_m, Nch, Nmonch, chi):
     """
     gel intrinsic osmotic pressure for finite extensible chains (Langevin model).
     Distances in units of sigma

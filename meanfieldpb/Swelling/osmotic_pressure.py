@@ -46,9 +46,8 @@ def crosslinked_polymer_contribution(network: CrosslinkedPolymerNetwork):
     return pressures.pi_g_crosslinked(
         network.a,
         network.a0,
-        network.N_m,
-        network.Nch,
-        network.Nmonch,
+        network.N_monomers,
+        network.N_chains,
         network.chi_parameter,
     )
 
@@ -56,10 +55,10 @@ def crosslinked_polymer_contribution(network: CrosslinkedPolymerNetwork):
 def uncrosslinked_polymer_contribution(network: UncrosslinkedPolymerNetwork):
     return pressures.pi_g(
         network.a,
-        network.Nmonch,
-        network.Nch,
         network.a0,
-        network.N_m,
+        network.N_monomers,
+        network.N_chains,
+        network.N_mpc,
         network.chi_parameter,
     )
 
@@ -67,10 +66,10 @@ def uncrosslinked_polymer_contribution(network: UncrosslinkedPolymerNetwork):
 def fe_polymer_contribution(network: FEPolymerNetwork):
     return pressures.pi_g_Langevin(
         network.a,
-        network.Nmonch,
-        network.Nch,
         network.a0,
-        network.N_m,
+        network.N_monomers,
+        network.N_chains,
+        network.N_mpc,
         network.chi_parameter,
     )
 

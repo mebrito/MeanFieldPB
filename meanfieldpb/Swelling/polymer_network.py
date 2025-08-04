@@ -17,6 +17,7 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
 from dataclasses import dataclass
+from dataclasses import field
 from abc import ABC
 
 
@@ -28,35 +29,35 @@ class PolymerNetwork(ABC):
 
     a: float = 0.0  # Radius of the polymer network
     a0: float = 0.0  # Dry radius of the polymer network
-    N_monomers: int = 0  # Number of monomers in the polymer chain
+    N_mpc: int = 0  # Number of monomeric units per chain
     N_chains: int = 0  # Number of chains in the polymer network
     N_crosslinks: int = 0  # Number of crosslinks in the polymer network
-    chi_parameter: float = 0.0  # Interaction parameter
-    # CHECK DEFINITIONS FOR N_m, Nch, Nmonch
+    chi_parameter: float = 0.0  # Flory interaction parameter
+    N_monomers: int = field(init=False)  # Total number of monomers: N_mpc * N_chains + N_crosslinks
 
+    def __post_init__(self):
+        """
+        Post-initialization to calculate the total number of monomers.
+        """
+        if self.a < 0 or self.a0 < 0 or self.N_mpc < 0 or self.N_chains < 0 or self.N_crosslinks < 0:
+            raise ValueError("a, a0, N_mpc, N_chains, and N_crosslinks must be greater than or equal to zero.")
+        self.N_monomers = self.N_mpc * self.N_chains + self.N_crosslinks  # Total number of monomers including crosslinks
+    
 
+@dataclass
 class CrosslinkedPolymerNetwork(PolymerNetwork):
     """
     Represents a cross-linked polymer network.
     """
 
-    def __init__(self, crosslink_density: float):
-        self.crosslink_density = crosslink_density
-
-
+@dataclass
 class UncrosslinkedPolymerNetwork(PolymerNetwork):
     """
     Represents an uncross-linked polymer network.
     """
 
-    def __init__(self, polymer_density: float):
-        self.polymer_density = polymer_density
-
-
+@dataclass
 class FEPolymerNetwork(PolymerNetwork):
     """
     Represents a polymer network with chains with finite extensibility.
     """
-
-    def __init__(self, element_size: float):
-        self.element_size = element_size
