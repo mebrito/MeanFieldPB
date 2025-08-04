@@ -25,8 +25,7 @@ from meanfieldpb.suspension import Suspension
 from meanfieldpb.PBequations import PBequation_linearPolyelectrolyte_strong as PBlinPoly
 
 
-def solve_nonlin_PB_limPoly(
-    r: np.array, y_init: np.array, kappa: float, xi: float):
+def solve_nonlin_PB_limPoly(r: np.array, y_init: np.array, kappa: float, xi: float):
     """
     Solve the nonlinear Poisson-Boltzmann equation for a linear polyelectrolyte.
 

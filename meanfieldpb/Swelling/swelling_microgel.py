@@ -107,10 +107,10 @@ class SwellingMicrogelSuspension:
     pK_a: float
     pK_b: float
     pH_res: float
-    N_mpc: int # Number of monomeric units per chain
-    N_chains: int # Number of chains in the polymer network
-    N_crosslinks: int # Number of crosslinks in the polymer network
-    chi_parameter: float # Flory interaction parameter
+    N_mpc: int  # Number of monomeric units per chain
+    N_chains: int  # Number of chains in the polymer network
+    N_crosslinks: int  # Number of crosslinks in the polymer network
+    chi_parameter: float  # Flory interaction parameter
 
     def read_suspension(self) -> SuspensionFactory:
         """ """

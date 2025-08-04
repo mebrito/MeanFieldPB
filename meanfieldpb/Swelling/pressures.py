@@ -116,16 +116,16 @@ def pi_g(a, a0, N_m, Nch, Nmonch, chi):
     """
     gel intrinsic osmotic pressure for gaussian-chain network. Units: a and a0 in units of sigma
     """
-    return mixing_interaction_contrib(a, a0, N_m, chi) + elastic(a, a0, N_m, Nch, Nmonch)
+    return mixing_interaction_contrib(a, a0, N_m, chi) + elastic(
+        a, a0, N_m, Nch, Nmonch
+    )
 
 
 def pi_g_crosslinked(a, a0, N_m, Nch, chi):
     """
     gel intrinsic osmotic pressure for crosslinked gaussian-chain network. Units: a and a0 in units of sigma
     """
-    return mixing_interaction_contrib(a, a0, N_m, chi) + elastic_crosslinked(
-        a, a0, Nch
-    )
+    return mixing_interaction_contrib(a, a0, N_m, chi) + elastic_crosslinked(a, a0, Nch)
 
 
 def pi_g_Langevin(a, a0, N_m, Nch, Nmonch, chi):

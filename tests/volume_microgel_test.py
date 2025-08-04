@@ -63,15 +63,20 @@ def _test_PBeq(r, phi, phi_prime, f_diff_eq, param):
         residual_large = quantity[mask_large]
         res = np.max(np.append(residual_less, residual_large))
         return res
-    
+
     residual_0 = residual(np.gradient(phi, r) - phi_prime) / np.max(np.abs(phi_prime))
     phi_double_prime = np.gradient(phi_prime, r)
-    if len(param)==2:
+    if len(param) == 2:
         kresa, Zlba = param
-        residual_1 = residual(phi_double_prime - f_diff_eq(r, phi, phi_prime, kresa, Zlba)) / np.max(np.abs(phi_double_prime))
+        residual_1 = residual(
+            phi_double_prime - f_diff_eq(r, phi, phi_prime, kresa, Zlba)
+        ) / np.max(np.abs(phi_double_prime))
     else:
         kresa, k0_aa, xi_a, k0_ab, xi_b = param
-        residual_1 = residual(phi_double_prime - f_diff_eq(r, phi, phi_prime, kresa, k0_aa, xi_a, k0_ab, xi_b)) / np.max(np.abs(phi_double_prime))
+        residual_1 = residual(
+            phi_double_prime
+            - f_diff_eq(r, phi, phi_prime, kresa, k0_aa, xi_a, k0_ab, xi_b)
+        ) / np.max(np.abs(phi_double_prime))
 
     return residual_0, residual_1
 
@@ -100,57 +105,73 @@ class TestVolumeMicrogels(ut.TestCase):
     """
 
     def test_solutionPBeq_selfConsistency_strong(self):
-
         # Parameter
         N_nodes = 5000
-        a = 50 # [nm]
+        a = 50  # [nm]
         Z_a = 100
         Z_b = 0
-        lb = 0.71 # [nm]
+        lb = 0.71  # [nm]
         vol_frac = 0.01
-        c_salt = 1e-3 # [M]
-        charge_type = 'strong'
+        c_salt = 1e-3  # [M]
+        charge_type = "strong"
 
-        my_suspension = volume_microgel.VolumeMicrogel(a, Z_a, Z_b, lb, vol_frac, c_salt, charge_type)
+        my_suspension = volume_microgel.VolumeMicrogel(
+            a, Z_a, Z_b, lb, vol_frac, c_salt, charge_type
+        )
         r = np.linspace(1e-8, my_suspension.R_cell, N_nodes)
         y_init = np.zeros((2, r.size))
         my_suspension.solve_nonlin_PB(r, y_init)
 
         # Self-consistency of first and second derivative
         param = (my_suspension.kresa, my_suspension.Zlba)
-        residual_0, residual_1 = _test_PBeq(r/a, my_suspension.elec_pot, my_suspension.elec_field, 
-                                           PBstrong.f_diff_eq, param)
+        residual_0, residual_1 = _test_PBeq(
+            r / a,
+            my_suspension.elec_pot,
+            my_suspension.elec_field,
+            PBstrong.f_diff_eq,
+            param,
+        )
 
         self.assertAlmostEqual(residual_0, 0, places=4, msg=None, delta=None)
         self.assertAlmostEqual(residual_1, 0, places=4, msg=None, delta=None)
 
-    
     def test_solutionPBeq_selfConsistency_weak(self):
-
         # Parameter
         N_nodes = 100000
-        a = 50 # [nm]
+        a = 50  # [nm]
         Z_a = 100
         Z_b = 0
-        lb = 0.71 # [nm]
+        lb = 0.71  # [nm]
         vol_frac = 0.01
-        c_salt = 1e-3 # [M]
-        charge_type = 'weak'
+        c_salt = 1e-3  # [M]
+        charge_type = "weak"
 
-        my_suspension = volume_microgel.VolumeMicrogel(a, Z_a, Z_b, lb, vol_frac, c_salt, charge_type)
+        my_suspension = volume_microgel.VolumeMicrogel(
+            a, Z_a, Z_b, lb, vol_frac, c_salt, charge_type
+        )
         r = np.linspace(1e-8, my_suspension.R_cell, N_nodes)
         y_init = np.zeros((2, r.size))
         my_suspension.solve_nonlin_PB(r, y_init)
 
         # Self-consistency of first and second derivative
-        param = (my_suspension.kresa, my_suspension.k0_aa, my_suspension.xi_a,
-                 my_suspension.k0_ab, my_suspension.xi_b)
-        residual_0, residual_1 = _test_PBeq(r/a, my_suspension.elec_pot, my_suspension.elec_field, 
-                                           PBweak.f_diff_eq, param)
+        param = (
+            my_suspension.kresa,
+            my_suspension.k0_aa,
+            my_suspension.xi_a,
+            my_suspension.k0_ab,
+            my_suspension.xi_b,
+        )
+        residual_0, residual_1 = _test_PBeq(
+            r / a,
+            my_suspension.elec_pot,
+            my_suspension.elec_field,
+            PBweak.f_diff_eq,
+            param,
+        )
 
         self.assertAlmostEqual(residual_0, 0, places=4, msg=None, delta=None)
         self.assertAlmostEqual(residual_1, 0, places=4, msg=None, delta=None)
-    
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     ut.main()

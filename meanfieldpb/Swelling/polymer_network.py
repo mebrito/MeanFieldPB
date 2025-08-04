@@ -33,16 +33,28 @@ class PolymerNetwork(ABC):
     N_chains: int = 0  # Number of chains in the polymer network
     N_crosslinks: int = 0  # Number of crosslinks in the polymer network
     chi_parameter: float = 0.0  # Flory interaction parameter
-    N_monomers: int = field(init=False)  # Total number of monomers: N_mpc * N_chains + N_crosslinks
+    N_monomers: int = field(
+        init=False
+    )  # Total number of monomers: N_mpc * N_chains + N_crosslinks
 
     def __post_init__(self):
         """
         Post-initialization to calculate the total number of monomers.
         """
-        if self.a < 0 or self.a0 < 0 or self.N_mpc < 0 or self.N_chains < 0 or self.N_crosslinks < 0:
-            raise ValueError("a, a0, N_mpc, N_chains, and N_crosslinks must be greater than or equal to zero.")
-        self.N_monomers = self.N_mpc * self.N_chains + self.N_crosslinks  # Total number of monomers including crosslinks
-    
+        if (
+            self.a < 0
+            or self.a0 < 0
+            or self.N_mpc < 0
+            or self.N_chains < 0
+            or self.N_crosslinks < 0
+        ):
+            raise ValueError(
+                "a, a0, N_mpc, N_chains, and N_crosslinks must be greater than or equal to zero."
+            )
+        self.N_monomers = (
+            self.N_mpc * self.N_chains + self.N_crosslinks
+        )  # Total number of monomers including crosslinks
+
 
 @dataclass
 class CrosslinkedPolymerNetwork(PolymerNetwork):
@@ -50,11 +62,13 @@ class CrosslinkedPolymerNetwork(PolymerNetwork):
     Represents a cross-linked polymer network.
     """
 
+
 @dataclass
 class UncrosslinkedPolymerNetwork(PolymerNetwork):
     """
     Represents an uncross-linked polymer network.
     """
+
 
 @dataclass
 class FEPolymerNetwork(PolymerNetwork):

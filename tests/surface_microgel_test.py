@@ -56,23 +56,28 @@ def _test_PBeq(r, phi, phi_prime, f_diff_eq, param):
 
     def residual(quantity):
         quantity = np.abs(quantity)
-        mask_less = (r > 1e-2) & (r < 0.9*param[-1])
-        mask_mid = (r >= 1.01*param[-1]) & (r <= 0.99)
+        mask_less = (r > 1e-2) & (r < 0.9 * param[-1])
+        mask_mid = (r >= 1.01 * param[-1]) & (r <= 0.99)
         mask_large = r > 1.01
         residual_less = quantity[mask_less]
         residual_mid = quantity[mask_mid]
         residual_large = quantity[mask_large]
         res = np.max(np.append(np.append(residual_less, residual_mid), residual_large))
         return res
-    
+
     residual_0 = residual(np.gradient(phi, r) - phi_prime) / np.max(np.abs(phi_prime))
     phi_double_prime = np.gradient(phi_prime, r)
-    if len(param)==3:
+    if len(param) == 3:
         kresa, Zlba, gamma = param
-        residual_1 = residual(phi_double_prime - f_diff_eq(r, phi, phi_prime, kresa, Zlba, gamma)) / np.max(np.abs(phi_double_prime))
+        residual_1 = residual(
+            phi_double_prime - f_diff_eq(r, phi, phi_prime, kresa, Zlba, gamma)
+        ) / np.max(np.abs(phi_double_prime))
     else:
         kresa, k0_aa, xi_a, k0_ab, xi_b, gamma = param
-        residual_1 = residual(phi_double_prime - f_diff_eq(r, phi, phi_prime, kresa, k0_aa, xi_a, k0_ab, xi_b, gamma)) / np.max(np.abs(phi_double_prime))
+        residual_1 = residual(
+            phi_double_prime
+            - f_diff_eq(r, phi, phi_prime, kresa, k0_aa, xi_a, k0_ab, xi_b, gamma)
+        ) / np.max(np.abs(phi_double_prime))
 
     return residual_0, residual_1
 
@@ -97,32 +102,37 @@ class TestSurfaceMicrogels(ut.TestCase):
     """
 
     def test_solutionPBeq_selfConsistency_strong(self):
-
         # Parameter
         N_nodes = 5000
-        a = 50 # [nm]
-        b = 40 # [nm]
+        a = 50  # [nm]
+        b = 40  # [nm]
         Z_a = 100
         Z_b = 0
-        lb = 0.71 # [nm]
+        lb = 0.71  # [nm]
         vol_frac = 0.01
-        c_salt = 1e-3 # [M]
-        charge_type = 'strong'
+        c_salt = 1e-3  # [M]
+        charge_type = "strong"
 
-        my_suspension = surface_microgel.SurfaceMicrogel(a, b, Z_a, Z_b, lb, vol_frac, c_salt, charge_type)
+        my_suspension = surface_microgel.SurfaceMicrogel(
+            a, b, Z_a, Z_b, lb, vol_frac, c_salt, charge_type
+        )
         r = np.linspace(1e-8, my_suspension.R_cell, N_nodes)
         y_init = np.zeros((2, r.size))
         my_suspension.solve_nonlin_PB(r, y_init)
 
         # Self-consistency of first and second derivative
         param = (my_suspension.kresa, my_suspension.Zlba, my_suspension.gamma)
-        residual_0, residual_1 = _test_PBeq(r/a, my_suspension.elec_pot, my_suspension.elec_field, 
-                                           PBstrong.f_diff_eq, param)
+        residual_0, residual_1 = _test_PBeq(
+            r / a,
+            my_suspension.elec_pot,
+            my_suspension.elec_field,
+            PBstrong.f_diff_eq,
+            param,
+        )
 
         self.assertAlmostEqual(residual_0, 0, places=4, msg=None, delta=None)
         self.assertAlmostEqual(residual_1, 0, places=4, msg=None, delta=None)
 
-    
     # def test_solutionPBeq_selfConsistency_weak(self):
 
     #     # Parameter
@@ -143,13 +153,12 @@ class TestSurfaceMicrogels(ut.TestCase):
     #     # Self-consistency of first and second derivative
     #     param = (my_suspension.kresa, my_suspension.k0_aa, my_suspension.xi_a,
     #              my_suspension.k0_ab, my_suspension.xi_b)
-    #     residual_0, residual_1 = _test_PBeq(r/a, my_suspension.elec_pot, my_suspension.elec_field, 
+    #     residual_0, residual_1 = _test_PBeq(r/a, my_suspension.elec_pot, my_suspension.elec_field,
     #                                        PBweak.f_diff_eq, param)
 
     #     self.assertAlmostEqual(residual_0, 0, places=4, msg=None, delta=None)
     #     self.assertAlmostEqual(residual_1, 0, places=4, msg=None, delta=None)
 
-    
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     ut.main()

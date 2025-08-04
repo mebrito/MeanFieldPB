@@ -16,19 +16,15 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
-import math
 import unittest as ut
 import numpy as np
-import os
-import sys
 
 from meanfieldpb.LinearPB.linear_volume_microgel_weak import variables
 from meanfieldpb import volume_microgel
 
-def _test_PBeq(r, a, phi, phi_prime, f_diff_eq):
-    """
 
-    """
+def _test_PBeq(r, a, phi, phi_prime, f_diff_eq):
+    """ """
 
     def residual(quantity):
         quantity = np.abs(quantity)
@@ -38,13 +34,14 @@ def _test_PBeq(r, a, phi, phi_prime, f_diff_eq):
         residual_large = quantity[mask_large]
         res = np.max(np.append(residual_less, residual_large))
         return res
-    
+
     residual_0 = residual(np.gradient(phi, r) - phi_prime) / np.max(np.abs(phi_prime))
     phi_double_prime = np.gradient(phi_prime, r)
-    residual_1 = residual(phi_double_prime - f_diff_eq(r, phi, phi_prime)) / np.max(np.abs(phi_double_prime))
+    residual_1 = residual(phi_double_prime - f_diff_eq(r, phi, phi_prime)) / np.max(
+        np.abs(phi_double_prime)
+    )
 
     return residual_0, residual_1
-
 
 
 class TestLinearVolumeMicrogels(ut.TestCase):
@@ -58,27 +55,36 @@ class TestLinearVolumeMicrogels(ut.TestCase):
     - `test_solutionPBeq_selfConsistency_weak`: Checks the self-consistency of the linearized Poisson-Boltzmann equation.
     - `test_agreement_with_nonlinear_solution`: Verifies that the linear solution agrees with the nonlinear solution for weakly charged microgels.
     """
+
     # Parameters
     N_nodes = 10000
-    a = 50 # [nm]
+    a = 50  # [nm]
     Z_b = 0
-    lb = 0.71 # [nm]
+    lb = 0.71  # [nm]
     vol_frac = 0.01
-    c_salt = 1e-3 # [M]
-    charge_type = 'weak'
+    c_salt = 1e-3  # [M]
+    charge_type = "weak"
     pKa = 4
     pKb = 4
     pH = 7
 
     def test_solutionPBeq_selfConsistency_weak(self):
-
         # regular charge
         Z_a = 100
 
         # Set up the microgel suspension
-        my_suspension = volume_microgel.VolumeMicrogel(self.a, Z_a, self.Z_b, self.lb, 
-                                                       self.vol_frac, self.c_salt, self.charge_type,
-                                                       self.pKa, self.pKb, self.pH)
+        my_suspension = volume_microgel.VolumeMicrogel(
+            self.a,
+            Z_a,
+            self.Z_b,
+            self.lb,
+            self.vol_frac,
+            self.c_salt,
+            self.charge_type,
+            self.pKa,
+            self.pKb,
+            self.pH,
+        )
         r = np.linspace(1e-8, my_suspension.R_cell, self.N_nodes)
         lin_elec_pot = my_suspension.lin_elec_pot(r)
         lin_elec_field = my_suspension.lin_elec_field(r)
@@ -91,30 +97,52 @@ class TestLinearVolumeMicrogels(ut.TestCase):
             All quantities should be in reduced units.
             """
 
-            R, c_Hres, k_res, k_acid, h_acid, k_basic, h_basic = variables(self.a, self.lb, self.vol_frac, self.c_salt, Z_a, self.Z_b, self.pKa, self.pKb, self.pH)
-            zeta2 = k_res**2 + h_acid * k_acid**2 + h_basic * k_basic**2 # [1/nm^2]
+            R, c_Hres, k_res, k_acid, h_acid, k_basic, h_basic = variables(
+                self.a,
+                self.lb,
+                self.vol_frac,
+                self.c_salt,
+                Z_a,
+                self.Z_b,
+                self.pKa,
+                self.pKb,
+                self.pH,
+            )
+            zeta2 = k_res**2 + h_acid * k_acid**2 + h_basic * k_basic**2  # [1/nm^2]
 
-            return np.where(r<self.a, -2 * y_prime / r + zeta2 * (y + (k_acid**2 - k_basic)/zeta2),
-                                -2 * y_prime / r + k_res * k_res * y)
+            return np.where(
+                r < self.a,
+                -2 * y_prime / r + zeta2 * (y + (k_acid**2 - k_basic) / zeta2),
+                -2 * y_prime / r + k_res * k_res * y,
+            )
 
         # Self-consistency of first and second derivative
-        residual_0, residual_1 = _test_PBeq(r, self.a, lin_elec_pot, lin_elec_field, f_diff_eq)
+        residual_0, residual_1 = _test_PBeq(
+            r, self.a, lin_elec_pot, lin_elec_field, f_diff_eq
+        )
 
         self.assertAlmostEqual(residual_0, 0, places=4, msg=None, delta=None)
         self.assertAlmostEqual(residual_1, 0, places=4, msg=None, delta=None)
 
-
     def test_agreement_with_nonlinear_solution(self):
-
         # low-charge limit charge
         Z_a = 10
 
         # Set up the microgel suspension
-        my_suspension = volume_microgel.VolumeMicrogel(self.a, Z_a, self.Z_b, self.lb, 
-                                                       self.vol_frac, self.c_salt, self.charge_type,
-                                                       self.pKa, self.pKb, self.pH)
+        my_suspension = volume_microgel.VolumeMicrogel(
+            self.a,
+            Z_a,
+            self.Z_b,
+            self.lb,
+            self.vol_frac,
+            self.c_salt,
+            self.charge_type,
+            self.pKa,
+            self.pKb,
+            self.pH,
+        )
         r = np.linspace(1e-8, my_suspension.R_cell, self.N_nodes)
-        
+
         # Linear solution
         lin_elec_pot = my_suspension.lin_elec_pot(r)
 
@@ -122,4 +150,10 @@ class TestLinearVolumeMicrogels(ut.TestCase):
         y_init = np.zeros((2, r.size))
         my_suspension.solve_nonlin_PB(r, y_init)
 
-        self.assertAlmostEqual(np.max(np.abs(lin_elec_pot - my_suspension.elec_pot)), 0, places=4, msg=None, delta=None)
+        self.assertAlmostEqual(
+            np.max(np.abs(lin_elec_pot - my_suspension.elec_pot)),
+            0,
+            places=4,
+            msg=None,
+            delta=None,
+        )
