@@ -26,7 +26,8 @@ from meanfieldpb.PBequations import PBequation_volumeMicrogel_weak as PBweak
 from meanfieldpb.util import (
     reservoir_concent,
     self_energy_volume_microgel,
-    derivative_self_energy_volume_microgel
+    derivative_self_energy_volume_microgel,
+    spherical_differential
 )
 from meanfieldpb.LinearPB.linear_volume_microgel_weak import LinearVolumeMicrogelWeak
 
@@ -168,8 +169,8 @@ class VolumeMicrogel(SuspensionPermeable, WeakParticle):
         np.array
             The differential volume element for spherical geometry, which is 4 * pi * r^2.
         """
-        return 4 * np.pi * r**2
-    
+        return spherical_differential(r)
+
     def set_grid(self, r: np.array):
         """
         Set the radial grid for solving the Poisson-Boltzmann equation.

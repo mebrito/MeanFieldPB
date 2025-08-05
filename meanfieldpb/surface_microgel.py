@@ -18,6 +18,7 @@
 #
 from meanfieldpb.suspension_permeable import SuspensionPermeable
 from meanfieldpb.weak_particle import WeakParticle
+from meanfieldpb.util import spherical_differential
 import numpy as np
 from scipy.integrate import solve_bvp
 import math
@@ -120,8 +121,8 @@ class SurfaceMicrogel(SuspensionPermeable, WeakParticle):
         np.array
             The differential volume element for spherical geometry, which is 4 * pi * r^2.
         """
-        return 4 * np.pi * r**2
-    
+        return spherical_differential(r)
+
     def set_grid(self, r: np.array):
         """
         Set grid r for solution of PB equation.

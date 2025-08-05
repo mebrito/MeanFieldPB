@@ -20,6 +20,7 @@ from meanfieldpb.suspension import Suspension
 import numpy as np
 from scipy.integrate import solve_bvp
 from meanfieldpb.PBequations import PBequation_colloid_strong as PBstrong
+from meanfieldpb.util import spherical_differential
 
 
 class Colloid(Suspension):
@@ -140,7 +141,7 @@ class Colloid(Suspension):
         np.array
             The differential volume element for spherical geometry, which is 4 * pi * r^2.
         """
-        return 4 * np.pi * r**2
+        return spherical_differential(r)
     
     def set_grid(self, r: np.array):
         """

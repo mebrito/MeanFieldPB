@@ -23,6 +23,7 @@ from scipy.integrate import simpson
 import math
 from meanfieldpb.suspension import Suspension
 from meanfieldpb.PBequations import PBequation_linearPolyelectrolyte_strong as PBlinPoly
+from meanfieldpb.util import cylindrical_differential
 
 
 def solve_nonlin_PB_limPoly(r: np.array, y_init: np.array, kappa: float, xi: float):
@@ -227,24 +228,21 @@ class LinearPolyelectrolyte(Suspension):
         else:
             print("Error: kappaa and xi are equal to None. Set them.")
 
-    def _geometry_differential(self, x):
+    def _geometry_differential(self, r):
         """
         Compute the differential geometry factor for a given radius or array of radii.
 
         Parameters:
         -----------
-        x : float or np.ndarray
+        r : float or np.ndarray
             Radius or array of radii for which the geometry factor is computed.
 
         Returns:
         --------
         float or np.ndarray
-            The geometry factor, calculated as `2 * π * x` for each radius.
+            The geometry factor, calculated as `2 * π * r` for each radius.
         """
-        if isinstance(x, np.ndarray):
-            return np.array([2 * math.pi * x_val for x_val in x])
-        else:
-            return 2 * math.pi * x
+        return cylindrical_differential(r)
 
     def _N_condensed(self, R_M, species_density):
         """

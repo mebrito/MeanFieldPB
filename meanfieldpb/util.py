@@ -24,8 +24,8 @@ and polyelectrolyte systems, including reservoir concentration calculations
 for charge-regulated systems and other physical property computations.
 """
 
-from dataclasses import dataclass
 import math
+import numpy as np
 
 
 def reservoir_concent(c_Hres: float, c_salt: float, c_ref: float = 1.0) -> float:
@@ -201,3 +201,41 @@ def derivative_self_energy_surface_microgel(Z, lb, a):
         The derivative of the electrostatic self-energy with respect to the particle radius.
     """
     return -(Z**2 * lb) / (2 * a**2)
+
+def spherical_differential(r):
+    """
+    Calculate the differential volume element for a spherical shell at radius r.
+
+    Parameters:
+    -----------
+    r : float
+        Radius at which to calculate the differential volume element [nm].
+
+    Returns:
+    --------
+    float
+        The differential volume element at radius r.
+    """
+    if isinstance(r, np.ndarray):
+        return np.array([4 * math.pi * r_val**2 for r_val in r])
+    else:
+        return 4 * math.pi * r**2
+
+def cylindrical_differential(r):
+    """
+    Compute the differential geometry factor for a given radius or array of radii.
+
+    Parameters:
+    -----------
+    r : float or np.ndarray
+        Radius or array of radii for which the geometry factor is computed.
+
+    Returns:
+    --------
+    float or np.ndarray
+        The geometry factor, calculated as `2 * π * r` for each radius.
+    """
+    if isinstance(r, np.ndarray):
+        return np.array([2 * math.pi * r_val for r_val in r])
+    else:
+        return 2 * math.pi * r
