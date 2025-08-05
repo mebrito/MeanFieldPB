@@ -23,7 +23,11 @@ from scipy.integrate import solve_bvp
 import math
 from meanfieldpb.PBequations import PBequation_volumeMicrogel_strong as PBstrong
 from meanfieldpb.PBequations import PBequation_volumeMicrogel_weak as PBweak
-from meanfieldpb.util import reservoir_concent
+from meanfieldpb.util import (
+    reservoir_concent,
+    self_energy_volume_microgel,
+    derivative_self_energy_volume_microgel
+)
 from meanfieldpb.LinearPB.linear_volume_microgel_weak import LinearVolumeMicrogelWeak
 
 
@@ -254,3 +258,26 @@ class VolumeMicrogel(Suspension, WeakParticle):
 
     def lin_elec_field(self, r):
         return self.linear_solution.lin_elec_field(r)
+    
+    def self_energy(self):
+        """
+        Calculate the electrostatic self-energy of a microgel.
+        
+        Returns:
+        --------
+        float
+            The electrostatic self-energy of the microgel.
+        """
+        return self_energy_volume_microgel(self.Z, self.lb, self.a)
+    
+    def derivative_self_energy(self):
+        """
+        Calculate the derivative of the electrostatic self-energy with respect to the particle radius.
+        
+        Returns:
+        --------
+        float
+            The derivative of the electrostatic self-energy with respect to the particle radius.
+        """
+        return derivative_self_energy_volume_microgel(self.Z, self.lb, self.a)
+    

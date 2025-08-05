@@ -24,6 +24,7 @@ and polyelectrolyte systems, including reservoir concentration calculations
 for charge-regulated systems and other physical property computations.
 """
 
+from dataclasses import dataclass
 import math
 
 
@@ -120,3 +121,83 @@ def csch(x):
 
 def coth(x):
     return 1.0 / (math.tanh(x))
+
+def self_energy_volume_microgel(Z, lb, a):
+    """
+    Calculate the electrostatic self-energy of a volume microgel.
+
+    Parameters:
+    -----------
+    Z : float
+        Total charge of the microgel in units of the fundamental charge `e`.
+    lb : float
+        Bjerrum length in nanometers [nm].
+    a : float
+        Particle radius in nanometers [nm].
+
+    Returns:
+    --------
+    float
+        The electrostatic self-energy of the microgel.
+    """
+    return (3 * Z**2 * lb) / (5 * a)
+
+def derivative_self_energy_volume_microgel(Z, lb, a):
+    """
+    Calculate the derivative of the electrostatic self-energy of a volume microgel with respect to the particle radius.
+
+    Parameters:
+    -----------
+    Z : float
+        Total charge of the microgel in units of the fundamental charge `e`.
+    lb : float
+        Bjerrum length in nanometers [nm].
+    a : float
+        Particle radius in nanometers [nm].
+
+    Returns:
+    --------
+    float
+        The derivative of the electrostatic self-energy with respect to the particle radius.
+    """
+    return -(3 * Z**2 * lb) / (5 * a**2)
+
+def self_energy_surface_microgel(Z, lb, a):
+    """
+    Calculate the electrostatic self-energy of a surface microgel.
+
+    Parameters:
+    -----------
+    Z : float
+        Total charge of the microgel in units of the fundamental charge `e`.
+    lb : float
+        Bjerrum length in nanometers [nm].
+    a : float
+        Particle radius in nanometers [nm].
+
+    Returns:
+    --------
+    float
+        The electrostatic self-energy of the microgel.
+    """
+    return (Z**2 * lb) / (2 * a)
+
+def derivative_self_energy_surface_microgel(Z, lb, a):
+    """
+    Calculate the derivative of the electrostatic self-energy of a surface microgel with respect to the particle radius.
+
+    Parameters:
+    -----------
+    Z : float
+        Total charge of the microgel in units of the fundamental charge `e`.
+    lb : float
+        Bjerrum length in nanometers [nm].
+    a : float
+        Particle radius in nanometers [nm].
+
+    Returns:
+    --------
+    float
+        The derivative of the electrostatic self-energy with respect to the particle radius.
+    """
+    return -(Z**2 * lb) / (2 * a**2)

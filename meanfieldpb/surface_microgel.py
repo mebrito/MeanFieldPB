@@ -21,7 +21,11 @@ from meanfieldpb.weak_particle import WeakParticle
 import numpy as np
 from scipy.integrate import solve_bvp
 import math
-from meanfieldpb.util import reservoir_concent
+from meanfieldpb.util import (
+    reservoir_concent,
+    self_energy_surface_microgel,
+    derivative_self_energy_surface_microgel
+)
 from meanfieldpb.PBequations import PBequation_surfaceMicrogel_strong as PBstrong
 
 
@@ -148,3 +152,25 @@ class SurfaceMicrogel(Suspension, WeakParticle):
 
     def lin_elec_field(self, r):
         return super().lin_elec_field(r)
+    
+    def self_energy(self):
+        """
+        Calculate the electrostatic self-energy of a surface microgel.
+
+        Returns:
+        --------
+        float
+            The electrostatic self-energy of the microgel.
+        """
+        return self_energy_surface_microgel(self.Z_a, self.lb, self.a)
+    
+    def derivative_self_energy(self):
+        """
+        Calculate the derivative of the electrostatic self-energy of a surface microgel with respect to the particle radius.
+
+        Returns:
+        --------
+        float
+            The derivative of the electrostatic self-energy with respect to the particle radius.
+        """
+        return derivative_self_energy_surface_microgel(self.Z_a, self.lb, self.a)
