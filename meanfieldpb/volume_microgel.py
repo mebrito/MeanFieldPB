@@ -16,7 +16,7 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
-from meanfieldpb.suspension import Suspension
+from meanfieldpb.suspension_permeable import SuspensionPermeable
 from meanfieldpb.weak_particle import WeakParticle
 import numpy as np
 from scipy.integrate import solve_bvp
@@ -31,7 +31,7 @@ from meanfieldpb.util import (
 from meanfieldpb.LinearPB.linear_volume_microgel_weak import LinearVolumeMicrogelWeak
 
 
-class VolumeMicrogel(Suspension, WeakParticle):
+class VolumeMicrogel(SuspensionPermeable, WeakParticle):
     """
     Represents a microgel suspension of volume-charged microgels.
 
@@ -97,7 +97,7 @@ class VolumeMicrogel(Suspension, WeakParticle):
     def __init__(
         self, a, Z_a, Z_b, lb, vol_frac, c_salt, charge_type, pK_a=4, pK_b=4, pH_res=7
     ):
-        Suspension.__init__(self, a, Z_b - Z_a, lb, c_salt, charge_type)
+        SuspensionPermeable.__init__(self, a, Z_b - Z_a, lb, c_salt, charge_type)
 
         self._vol_frac = vol_frac
 

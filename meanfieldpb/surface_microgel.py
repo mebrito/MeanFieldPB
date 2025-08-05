@@ -16,7 +16,7 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
-from meanfieldpb.suspension import Suspension
+from meanfieldpb.suspension_permeable import SuspensionPermeable
 from meanfieldpb.weak_particle import WeakParticle
 import numpy as np
 from scipy.integrate import solve_bvp
@@ -29,7 +29,7 @@ from meanfieldpb.util import (
 from meanfieldpb.PBequations import PBequation_surfaceMicrogel_strong as PBstrong
 
 
-class SurfaceMicrogel(Suspension, WeakParticle):
+class SurfaceMicrogel(SuspensionPermeable, WeakParticle):
     """
     Child class of Suspension representing a microgel suspension of surface-charged
     microgels.
@@ -52,7 +52,7 @@ class SurfaceMicrogel(Suspension, WeakParticle):
         pH_res=7,
     ):
         self.b = b
-        Suspension.__init__(self, a, Z_b - Z_a, lb, c_salt, charge_type)
+        SuspensionPermeable.__init__(self, a, Z_b - Z_a, lb, c_salt, charge_type)
 
         if self.charge_type == "strong":
             self._c_tilde = (

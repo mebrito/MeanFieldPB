@@ -27,6 +27,11 @@ try:
 except ImportError:
     pass
 
+try:
+    from .Swelling.swelling_microgel import SwellingMicrogelSuspension
+except ImportError:
+    pass
+
 __version__ = "0.1.0"
 __author__ = "Mariano E. Brito"
 __email__ = "mbrito@icp.uni-stuttgart.de"
@@ -39,4 +44,5 @@ __all__ = [
     "LinearPolyelectrolyte",
     "WeakParticle",
     "reservoir_concent",
+    "SwellingMicrogelSuspension"
 ]
