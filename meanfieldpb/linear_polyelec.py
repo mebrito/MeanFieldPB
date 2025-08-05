@@ -147,7 +147,7 @@ class LinearPolyelectrolyte(Suspension):
     @property
     def system_volume(self):
         return self._system_volume
-
+    
     def set_grid(self, r: np.array):
         """
         Set the radial grid for solving the Poisson-Boltzmann equation.
@@ -227,7 +227,7 @@ class LinearPolyelectrolyte(Suspension):
         else:
             print("Error: kappaa and xi are equal to None. Set them.")
 
-    def _geometry_differentrial(self, x):
+    def _geometry_differential(self, x):
         """
         Compute the differential geometry factor for a given radius or array of radii.
 
@@ -245,30 +245,6 @@ class LinearPolyelectrolyte(Suspension):
             return np.array([2 * math.pi * x_val for x_val in x])
         else:
             return 2 * math.pi * x
-
-    def N_cations(self):
-        """
-        Calculate the total number of cations in the system over the full range of radial distances.
-
-        Returns:
-        --------
-        float
-            The total number of cations in the system.
-        """
-
-        return self._N_syst(self.cation_density(), self._geometry_differentrial)
-
-    def N_anions(self):
-        """
-        Calculate the total number of anions in the system over the full range of radial distances.
-
-        Returns:
-        --------
-        float
-            The total number of anios in the system.
-        """
-
-        return self._N_syst(self.anion_density(), self._geometry_differentrial)
 
     def _N_condensed(self, R_M, species_density):
         """
@@ -303,7 +279,7 @@ class LinearPolyelectrolyte(Suspension):
             r_ = self.r[self.r <= R_M]
             dens_ = species_density[self.r <= R_M]
             N_condensed = simpson(
-                self.conversion_factor * dens_ * self._geometry_differentrial(r_), r_
+                self.conversion_factor * dens_ * self._geometry_differential(r_), r_
             )
             return N_condensed
         else:

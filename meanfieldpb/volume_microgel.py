@@ -154,6 +154,22 @@ class VolumeMicrogel(Suspension, WeakParticle):
     def k0_ab(self):
         return self._k0_ab
 
+    def _geometry_differential(self, r):
+        """
+        Returns the differential volume element for the system's geometry.
+
+        Parameters:
+        -----------
+        r : np.array
+            Radial grid for the solution of the Poisson-Boltzmann equation.
+
+        Returns:
+        --------
+        np.array
+            The differential volume element for spherical geometry, which is 4 * pi * r^2.
+        """
+        return 4 * np.pi * r**2
+    
     def set_grid(self, r: np.array):
         """
         Set the radial grid for solving the Poisson-Boltzmann equation.

@@ -153,6 +153,23 @@ class Suspension(ABC):
     def conversion_factor(self):
         return self._conversion_factor
 
+    @abstractmethod
+    def _geometry_differential(self, r):
+        """
+        Abstract method to define the geometry differential for the system.
+        This is a function representing the differential volume element for the system's geometry.
+        For example:
+        - Cartesian geometry: f(x) = 1
+        - Cylindrical geometry: f(x) = 2 * π * x
+        - Spherical geometry: f(x) = 4 * π * x^2
+
+        Parameters:
+        -----------
+        r : np.array
+            Grid for the solution of the Poisson-Boltzmann equation.
+        """
+        pass
+
     def get_r(self):
         """
         Retrieve the radial grid
@@ -284,32 +301,61 @@ class Suspension(ABC):
                 "Undefined electric potential. Obtain it by solving Poisson-Boltzmann equation."
             )
 
-    def _N_syst(self, species_density, geometry_differentrial):
+    def _N_syst(self, species_density):
         """
         Calculate the total number of particles in the system over the full range of `r`.
         Parameters:
         ----------
         species_density : np.array
             The density profile of the species of interest as a function of `r`.
-        geometry_differentrial : callable
-            A function representing the differential volume element for the system's geometry.
-            For example:
-            - Cylindrical geometry: f(x) = x
-            - Spherical geometry: f(x) = 4 * pi * x^2
+        
         Returns:
         -------
         float
             The total number of particles in the system, calculated by integrating the product
             of the species density, the geometry differential, and a conversion factor over `r`.
+
+        Notes:
+        -------
+        geometry_differentrial : callable
+            A function representing the differential volume element for the system's geometry.
+            For example:
+            - Cartesian geometry: f(x) = 1
+            - Cylindrical geometry: f(x) = x
+            - Spherical geometry: f(x) = 4 * pi * x^2
         """
 
         N_system = simpson(
-            self.conversion_factor * species_density * geometry_differentrial(self.r),
+            self.conversion_factor * species_density * self._geometry_differential(self.r),
             self.r,
         )
 
         return N_system
+    
+    def N_cations(self):
+        """
+        Calculate the total number of cations in the system over the full range of radial distances.
 
+        Returns:
+        --------
+        float
+            The total number of cations in the system.
+        """
+
+        return self._N_syst(self.cation_density(), self._geometry_differential)
+
+    def N_anions(self):
+        """
+        Calculate the total number of anions in the system over the full range of radial distances.
+
+        Returns:
+        --------
+        float
+            The total number of anios in the system.
+        """
+
+        return self._N_syst(self.anion_density(), self._geometry_differential)
+    
     @abstractmethod
     def lin_elec_pot(self, r):
         """

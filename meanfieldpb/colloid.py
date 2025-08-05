@@ -126,6 +126,22 @@ class Colloid(Suspension):
     def c_tilde(self):
         return self._c_tilde
 
+    def _geometry_differential(self, r):
+        """
+        Returns the differential volume element for the system's geometry.
+
+        Parameters:
+        -----------
+        r : np.array
+            Radial grid for the solution of the Poisson-Boltzmann equation.
+
+        Returns:
+        --------
+        np.array
+            The differential volume element for spherical geometry, which is 4 * pi * r^2.
+        """
+        return 4 * np.pi * r**2
+    
     def set_grid(self, r: np.array):
         """
         Set grid r for solution of PB equation.
