@@ -96,7 +96,7 @@ class Suspension(ABC):
         6.02214 / 10
     )  # If the quatity is in molar, multiplication by this factor gives density in number of particles per nm^3
 
-    def __init__(self, a, Z, lb, c_salt, charge_type):
+    def __init__(self, a, Z, lb, c_salt, charge_type, cation_valence=1, anion_valence=-1):
         """
         Base class for Suspension systems.
 
@@ -118,6 +118,8 @@ class Suspension(ABC):
         self._lb = lb
         self._c_salt = c_salt
         self._charge_type = charge_type
+        self._cation_valence = cation_valence
+        self._anion_valence = anion_valence
 
         self._Zlba = self.Z * self.lb / self.a
 
@@ -152,7 +154,15 @@ class Suspension(ABC):
     @property
     def conversion_factor(self):
         return self._conversion_factor
+    
+    @property
+    def cation_valence(self):
+        return self._cation_valence
 
+    @property
+    def anion_valence(self):
+        return self._anion_valence
+    
     @abstractmethod
     def _geometry_differential(self, r):
         """

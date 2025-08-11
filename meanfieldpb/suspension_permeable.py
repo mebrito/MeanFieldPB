@@ -18,6 +18,7 @@
 #
 from scipy.integrate import simpson
 from meanfieldpb.suspension import Suspension
+import numpy as np
 
 
 class SuspensionPermeable(Suspension):
@@ -41,7 +42,7 @@ class SuspensionPermeable(Suspension):
         """
         super().__init__(a, Z, lb, c_salt, charge_type)
 
-    def _N_inner(self, species_density):
+    def _N_inner(self, species_density: np.ndarray):
         """
         Calculate the number of particles inside the suspension based on species density and geometry differential.
         """
@@ -52,7 +53,7 @@ class SuspensionPermeable(Suspension):
             return 0.0
         
         species_density_in = species_density[inside]  # Get the species density for the inside particles
-        
+
         return simpson(
             self.conversion_factor * species_density_in * self._geometry_differential(r_in),
             r_in,
@@ -61,11 +62,20 @@ class SuspensionPermeable(Suspension):
     def N_inner_cations(self):
         """
         Calculate the number of cations  inside the microgel.
-        """
-        return self._N_inner(self.cation_density)
+        """ 
+        return self._N_inner(self.cation_density())
     
     def N_inner_anions(self):
         """
         Calculate the number of anions inside the microgel.
         """
-        return self._N_inner(self.anion_density)
+        return self._N_inner(self.anion_density())
+
+    def net_charge(self):
+        """
+        Calculate the net charge inside the microgel.
+        
+        Returns:
+        float: The net charge inside the microgel.
+        """
+        return self.Z + self.cation_valence * self.N_inner_cations() + self.anion_valence * self.N_inner_anions()

@@ -107,6 +107,12 @@ class SurfaceMicrogel(SuspensionPermeable, WeakParticle):
     def gamma(self):
         return self._gamma
 
+    def __repr__(self):
+        return 'Surface Microgel'
+
+    def __str__(self):
+        return 'Surface Microgel'
+
     def _geometry_differential(self, r):
         """
         Returns the differential volume element for the system's geometry.
@@ -181,13 +187,3 @@ class SurfaceMicrogel(SuspensionPermeable, WeakParticle):
         """
         return self_energy_surface_microgel(self.Z_a, self.lb, self.a)
     
-    def derivative_self_energy(self):
-        """
-        Calculate the derivative of the electrostatic self-energy of a surface microgel with respect to the particle radius.
-
-        Returns:
-        --------
-        float
-            The derivative of the electrostatic self-energy with respect to the particle radius.
-        """
-        return derivative_self_energy_surface_microgel(self.Z_a, self.lb, self.a)
