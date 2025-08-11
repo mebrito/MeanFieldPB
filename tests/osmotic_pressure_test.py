@@ -17,8 +17,10 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
 import unittest as ut
+import numpy as np
 
 from meanfieldpb.volume_microgel import VolumeMicrogel
+from meanfieldpb.surface_microgel import SurfaceMicrogel
 from meanfieldpb.Swelling.osmotic_pressure import (
     OsmoticPressureCalculator,
     crosslinked_polymer_contribution,
@@ -33,15 +35,27 @@ from meanfieldpb.Swelling.polymer_network import (
 
 
 class OsmoticPressureTest(ut.TestCase):
+    r_i = 0.9 # Example internal ratio
     a = 50.0  # Example radius in nm
+    b = r_i * a  # Example internal radius in nm
     a0 = 10.0  # Example dry radius in nm
     N_mpc = 100  # Example number of monomeric units per chain
     N_chains = 10  # Example number of chains
     N_crosslinks = 5  # Example number of crosslinks
     chi_parameter = 0.1  # Example Flory interaction parameter
 
-    susp = VolumeMicrogel(
+    susp_vol = VolumeMicrogel(
         a=a,
+        Z_a=1.0,
+        Z_b=1.0,
+        lb=0.71,
+        vol_frac=0.01,
+        c_salt=0.001,
+        charge_type="strong",
+    )
+    susp_shell = SurfaceMicrogel(
+        a=a,
+        b=b,
         Z_a=1.0,
         Z_b=1.0,
         lb=0.71,
@@ -123,9 +137,9 @@ class OsmoticPressureTest(ut.TestCase):
 
     def test_osmotic_pressure_calculator(self):
         calculators = [
-            OsmoticPressureCalculator(self.susp, self.crosslinked_network),
-            OsmoticPressureCalculator(self.susp, self.uncrosslinked_network),
-            OsmoticPressureCalculator(self.susp, self.fe_network),
+            OsmoticPressureCalculator(self.susp_vol, self.crosslinked_network),
+            OsmoticPressureCalculator(self.susp_vol, self.uncrosslinked_network),
+            OsmoticPressureCalculator(self.susp_vol, self.fe_network),
         ]
         for calculator, val in zip(
             calculators,
@@ -139,7 +153,22 @@ class OsmoticPressureTest(ut.TestCase):
             OsmoticPressureCalculator("invalid_suspension", self.crosslinked_network)
 
         with self.assertRaises(TypeError):
-            OsmoticPressureCalculator(self.susp, "invalid_network")
+            OsmoticPressureCalculator(self.susp_vol, "invalid_network")
+
+    def test_calculate_microion_contribution(self):
+        for architecture in [self.susp_vol, self.susp_shell]:
+            calculator = OsmoticPressureCalculator(architecture, self.crosslinked_network)
+
+            with self.assertRaises(AssertionError):
+                calculator.calculate_microion_contribution()
+
+            r = np.linspace(1e-8, architecture.R_cell, 5000)
+            y_init = np.zeros((2, r.size))
+            architecture.solve_nonlin_PB(r, y_init)
+            result = calculator.calculate_microion_contribution()
+            # print(f"Microion contribution for {architecture}: {result}")
+            self.assertIsInstance(result, float)
+            self.assertGreaterEqual(result, 0.0)  # Assuming microion contribution is non-negative
 
 
 if __name__ == "__main__":
