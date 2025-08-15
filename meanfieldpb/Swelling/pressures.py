@@ -57,7 +57,7 @@ def elastic(a, a0, N_m, Nch, Nmonch):
     Units: a and a0 in units of sigma
     """
     A = AA(Nmonch, Nch, a0)
-    return (3 / (4 * math.pi * a**3)) * (-N_m * (a / a0) ** 2 * A**2)
+    return (1 / vol(a)) * (-N_m * (a / a0) ** 2 * A**2)
 
 
 def elastic_crosslinked(a, a0, Nch):
@@ -70,7 +70,7 @@ def elastic_crosslinked(a, a0, Nch):
 
     Units: a and a0 in units of sigma
     """
-    return (3 / (4 * math.pi * a**3)) * (-Nch * ((a / a0) ** 2 - 1 / 2))
+    return (1 / vol(a)) * (-Nch * ((a / a0) ** 2 - 1 / 2))
 
 
 def elastic_Langevin(a, Nmonch, Nch, N_m, a0):
@@ -88,7 +88,7 @@ def elastic_Langevin(a, Nmonch, Nch, N_m, a0):
     """
     A = AA(Nmonch, Nch, a0)
     alpha = a / a0
-    return (3 / (4 * math.pi * a**3)) * (
+    return (1 / vol(a)) * (
         -N_m * A * alpha * inverseLangevin(A * alpha) / 3
     )
 
@@ -106,7 +106,7 @@ def mixing_interaction_contrib(a, a0, N_m, chi):
     """
     alpha = a / a0
     return (
-        (3 / (4 * math.pi * a**3))
+        (1 / vol(a))
         * (-N_m)
         * (alpha**3 * np.log(1 - alpha ** (-3)) + chi / alpha**3 + 1)
     )

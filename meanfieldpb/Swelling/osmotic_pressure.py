@@ -54,8 +54,8 @@ def surface_self_contribution(microgel_suspension: SurfaceMicrogel):
 # Strategy for calculating polymer pressure contributions ---------------------
 def crosslinked_polymer_contribution(network: CrosslinkedPolymerNetwork):
     return pressures.pi_g_crosslinked(
-        network.a,
-        network.a0,
+        network.a / network.sigma,
+        network.a0 / network.sigma,
         network.N_monomers,
         network.N_chains,
         network.chi_parameter,
@@ -64,8 +64,8 @@ def crosslinked_polymer_contribution(network: CrosslinkedPolymerNetwork):
 
 def uncrosslinked_polymer_contribution(network: UncrosslinkedPolymerNetwork):
     return pressures.pi_g(
-        network.a,
-        network.a0,
+        network.a / network.sigma,
+        network.a0 / network.sigma,
         network.N_monomers,
         network.N_chains,
         network.N_mpc,
@@ -75,8 +75,8 @@ def uncrosslinked_polymer_contribution(network: UncrosslinkedPolymerNetwork):
 
 def fe_polymer_contribution(network: FEPolymerNetwork):
     return pressures.pi_g_Langevin(
-        network.a,
-        network.a0,
+        network.a / network.sigma,
+        network.a0 / network.sigma,
         network.N_monomers,
         network.N_chains,
         network.N_mpc,
