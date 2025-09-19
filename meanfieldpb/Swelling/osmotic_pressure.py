@@ -32,23 +32,29 @@ from meanfieldpb.Swelling.polymer_network import (
 )
 from meanfieldpb.util import (
     derivative_self_energy_surface_microgel,
-    derivative_self_energy_volume_microgel
+    derivative_self_energy_volume_microgel,
 )
 from meanfieldpb.Swelling import pressures
 
+
 def geometric_factor(microgel_suspension: SuspensionPermeable):
-    return - 1 / (4 * np.pi * microgel_suspension.a**2)
+    return -1 / (4 * np.pi * microgel_suspension.a**2)
+
 
 # Strategies for calculating osmotic pressure contributions -------------------
 def volume_self_contribution(microgel_suspension: VolumeMicrogel):
     factor = geometric_factor(microgel_suspension)
-    return factor * derivative_self_energy_volume_microgel(microgel_suspension.Z, microgel_suspension.lb, microgel_suspension.a)
+    return factor * derivative_self_energy_volume_microgel(
+        microgel_suspension.Z, microgel_suspension.lb, microgel_suspension.a
+    )
 
 
 def surface_self_contribution(microgel_suspension: SurfaceMicrogel):
     # Implement the calculation logic for surface microgels
     factor = geometric_factor(microgel_suspension)
-    return factor * derivative_self_energy_surface_microgel(microgel_suspension.Z, microgel_suspension.lb, microgel_suspension.a)
+    return factor * derivative_self_energy_surface_microgel(
+        microgel_suspension.Z, microgel_suspension.lb, microgel_suspension.a
+    )
 
 
 # Strategy for calculating polymer pressure contributions ---------------------
@@ -83,19 +89,27 @@ def fe_polymer_contribution(network: FEPolymerNetwork):
         network.chi_parameter,
     )
 
+
 # Strategy for calculating microion contributions ---------------------
+
 
 def inner_ionic_charge(microgel_suspension: SuspensionPermeable):
     """
     Calculate the contribution of inner ions to the osmotic pressure.
     This is a placeholder function and should be implemented based on specific requirements.
     """
-    return microgel_suspension.net_charge() - microgel_suspension.Z
+    return (
+        microgel_suspension.cation_valence * microgel_suspension.N_inner_cations()
+        + microgel_suspension.anion_valence * microgel_suspension.N_inner_anions()
+    )
 
-def _inner_density_moment(microgel_suspension: VolumeMicrogel, species_density: np.ndarray, moment: callable):
+
+def _inner_density_moment(
+    microgel_suspension: VolumeMicrogel, species_density: np.ndarray, moment: callable
+):
     """
     Calculate given density moment integrated inside the microgel.
-    
+
     Parameters:
     microgel_suspension (VolumeMicrogel): The microgel suspension instance.
     species_density (np.ndarray): The density of the species to be integrated.
@@ -105,38 +119,54 @@ def _inner_density_moment(microgel_suspension: VolumeMicrogel, species_density: 
     float: The calculated density moment.
     """
 
-    inside = microgel_suspension.r < microgel_suspension.a  # Check if the radius is inside the particle
-    r_in = microgel_suspension.r[inside]  # Filter the radius to only include those inside the particle
+    inside = (
+        microgel_suspension.r < microgel_suspension.a
+    )  # Check if the radius is inside the particle
+    r_in = microgel_suspension.r[
+        inside
+    ]  # Filter the radius to only include those inside the particle
     if len(r_in) == 0:
         return 0.0
-    
-    species_density_in = species_density[inside]  # Get the species density for the inside particles
-    
+
+    species_density_in = species_density[
+        inside
+    ]  # Get the species density for the inside particles
+
     return simpson(
-        microgel_suspension.conversion_factor * species_density_in * microgel_suspension._geometry_differential(r_in) * moment(r_in),
+        microgel_suspension.conversion_factor
+        * species_density_in
+        * microgel_suspension._geometry_differential(r_in)
+        * moment(r_in),
         r_in,
     )
- 
+
+
 def volume_microion_contribution(microgel_suspension: VolumeMicrogel):
     # zeroth moment contribution
     zeroth_moment = inner_ionic_charge(microgel_suspension)
     # second moment contribution
     second_moment = _inner_density_moment(
-        microgel_suspension,
-        microgel_suspension.cation_density(),
-        lambda r: r**2
+        microgel_suspension, microgel_suspension.cation_density(), lambda r: r**2
     ) - _inner_density_moment(
-        microgel_suspension,
-        microgel_suspension.anion_density(),
-        lambda r: r**2
+        microgel_suspension, microgel_suspension.anion_density(), lambda r: r**2
     )
     factor = 3 * microgel_suspension.Zlba / (2 * microgel_suspension.a**2)
     factor2 = 1 / microgel_suspension.a**2
-    return factor * (zeroth_moment - second_moment / factor2) * geometric_factor(microgel_suspension)
+    return (
+        factor
+        * (zeroth_moment - second_moment / factor2)
+        * geometric_factor(microgel_suspension)
+    )
+
 
 def surface_microion_contribution(microgel_suspension: SurfaceMicrogel):
     factor = 3 * microgel_suspension.Zlba / (2 * microgel_suspension.a**2)
-    return factor * inner_ionic_charge(microgel_suspension) * geometric_factor(microgel_suspension)
+    return (
+        factor
+        * inner_ionic_charge(microgel_suspension)
+        * geometric_factor(microgel_suspension)
+    )
+
 
 # Osmotic Pressure Calculator -------------------------------------------------
 @dataclass
@@ -178,10 +208,14 @@ class OsmoticPressureCalculator:
 
     def calculate_microion_contribution(self):
         """ """
-        assert isinstance(self.microgel_suspension, (VolumeMicrogel, SurfaceMicrogel)), \
+        assert isinstance(
+            self.microgel_suspension, (VolumeMicrogel, SurfaceMicrogel)
+        ), (
             "microgel_suspension must be an instance of VolumeMicrogel or SurfaceMicrogel"
-        assert self.microgel_suspension.elec_field is not None, \
+        )
+        assert self.microgel_suspension.elec_field is not None, (
             "microgel_suspension.elec_field must be calculated"
+        )
         if isinstance(self.microgel_suspension, VolumeMicrogel):
             return volume_microion_contribution(self.microgel_suspension)
         elif isinstance(self.microgel_suspension, SurfaceMicrogel):

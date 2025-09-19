@@ -88,9 +88,7 @@ def elastic_Langevin(a, Nmonch, Nch, N_m, a0):
     """
     A = AA(Nmonch, Nch, a0)
     alpha = a / a0
-    return (1 / vol(a)) * (
-        -N_m * A * alpha * inverseLangevin(A * alpha) / 3
-    )
+    return (1 / vol(a)) * (-N_m * A * alpha * inverseLangevin(A * alpha) / 3)
 
 
 def mixing_interaction_contrib(a, a0, N_m, chi):

@@ -25,15 +25,15 @@ from abc import ABC
 class PolymerNetwork(ABC):
     """
     Abstract base class for polymer networks in swelling calculations.
-    
+
     This class provides the fundamental framework for modeling polymer networks
     with different crosslinking and swelling behaviors. It encapsulates the
     basic structural and thermodynamic parameters common to all polymer network
     types used in mean-field calculations.
-    
+
     The class implements validation of input parameters and automatic calculation
     of derived quantities such as the total number of monomers in the network.
-    
+
     Parameters
     ----------
     a : float, default=0.0
@@ -61,12 +61,12 @@ class PolymerNetwork(ABC):
     N_monomers : int
         Total number of monomers in the network. Calculated automatically
         as N_mpc × N_chains + N_crosslinks. Not included in __init__.
-        
+
     Raises
     ------
     ValueError
         If any of a, a0, N_mpc, N_chains, or N_crosslinks is negative.
-        
+
     Notes
     -----
     This is an abstract base class and cannot be instantiated directly.
@@ -74,19 +74,19 @@ class PolymerNetwork(ABC):
     - CrosslinkedPolymerNetwork: For permanently crosslinked networks
     - UncrosslinkedPolymerNetwork: For uncrosslinked polymer solutions
     - FEPolymerNetwork: For networks with finite extensibility constraints
-    
+
     The total monomer count includes both chain monomers and crosslink points,
     assuming each crosslink contributes one effective monomer unit to the
     network structure.
-    
+
     Examples
     --------
     This class is abstract, but typical usage in subclasses:
-    
+
     >>> # Example with a crosslinked network (conceptual)
     >>> network = SomeConcreteNetwork(
     ...     a=50.0,           # 50 nm current radius
-    ...     a0=30.0,          # 30 nm dry radius  
+    ...     a0=30.0,          # 30 nm dry radius
     ...     N_mpc=100,        # 100 monomers per chain
     ...     N_chains=500,     # 500 chains
     ...     N_crosslinks=50,  # 50 crosslinks
